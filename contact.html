@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact and project enquiry | Your Studio 3D</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Tell Your Studio 3D about your project. Send a file, a sketch or photos and get a reply with a price.">
+<link rel="canonical" href="https://lcollinsuk-tech.github.io/3d-print-website/contact.html">
+<meta property="og:title" content="Contact and project enquiry | Your Studio 3D">
+<meta property="og:description" content="Tell Your Studio 3D about your project. Send a file, a sketch or photos and get a reply with a price.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lcollinsuk-tech.github.io/3d-print-website/contact.html">
+<meta name="theme-color" content="#0c0f14">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; types: page; } }</style>
+<link rel="stylesheet" href="assets/styles.css?v=4e83eff3">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<p class="draft-note"><strong>Preview site.</strong> The business name, contact details and prices are examples. No orders are being taken yet.</p>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span>Your Studio 3D</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="pricing.html">Pricing</a>
+      <a href="materials.html">Materials</a>
+      <a href="colours.html">Colours</a>
+      <a href="work.html">Work</a>
+      <a href="design-guide.html">Design guide</a>
+      <a href="business.html">For business</a>
+      <a href="contact.html" aria-current="page">Contact<i class="ink" aria-hidden="true"></i></a>
+      <a class="btn primary small" href="quote.html">Instant quote</a>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"><i></i></div>
+</header>
+<main id="main">
+
+<section class="page-hero dark"><div class="wrap">
+  <div><p class="eyebrow">Contact</p><h1>Tell us about <span class="hot">your project.</span></h1><p class="lede">Four short questions. We reply by email, usually the same working day.</p></div>
+  <div class="art-box on-dark" data-art-host><canvas class="art" data-art="terrain" data-color="#eeebea" data-gloss="0.2" data-lines="1" data-tone="dark" data-spin="auto" role="img" aria-label="A terrain model, drawn in 3D"></canvas><span class="chip">Render</span></div>
+</div></section>
+<section><div class="wrap grid cols-2" style="align-items:start">
+  <form class="form card" id="enquiry" novalidate>
+    <fieldset class="wide"><legend>1. What do you need?</legend><div class="choices">
+      <div class="choice"><input type="radio" name="type" id="t-print" value="Print parts" checked><label for="t-print"><strong>Print parts</strong><span>I have a 3D file, or nearly have one</span></label></div><div class="choice"><input type="radio" name="type" id="t-design" value="Design a part"><label for="t-design"><strong>Design a part</strong><span>I have an idea, drawing or measurements</span></label></div><div class="choice"><input type="radio" name="type" id="t-replicate" value="Copy or replace a part"><label for="t-replicate"><strong>Copy or replace a part</strong><span>I have the original or photos of it</span></label></div><div class="choice"><input type="radio" name="type" id="t-trade" value="Trade account"><label for="t-trade"><strong>Trade account</strong><span>I want to order on account</span></label></div><div class="choice"><input type="radio" name="type" id="t-samples" value="Samples or a colour chip"><label for="t-samples"><strong>Samples or a colour chip</strong><span>I want to see the materials or a colour first</span></label></div><div class="choice"><input type="radio" name="type" id="t-student" value="Student discount"><label for="t-student"><strong>Student discount</strong><span>I am ordering for a course project</span></label></div><div class="choice"><input type="radio" name="type" id="t-other" value="Something else"><label for="t-other"><strong>Something else</strong><span>Or I am not sure yet</span></label></div>
+    </div></fieldset>
+    <div class="field wide"><label for="e-desc">2. Describe it</label><textarea id="e-desc" name="description" rows="5" placeholder="What is it, what does it do, roughly how big is it, and how many do you need?" required></textarea></div>
+    <div class="field"><label for="e-budget">3. Budget</label><select id="e-budget" name="budget"><option>Not sure yet</option><option>Under £50</option><option>£50 to £200</option><option>£200 to £1,000</option><option>Over £1,000</option></select></div>
+    <div class="field"><label for="e-deadline">4. Deadline</label><select id="e-deadline" name="deadline"><option>No fixed deadline</option><option>As soon as possible</option><option>Within a week</option><option>Within a month</option></select></div>
+    <div class="field"><label for="e-name">Your name</label><input id="e-name" name="name" autocomplete="name" required></div>
+    <div class="field"><label for="e-email">Email</label><input id="e-email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field wide"><label for="e-files">Files (optional): 3D files, drawings or photos</label><input id="e-files" name="files" type="file" multiple></div>
+    <div class="wide"><button class="btn primary" type="submit">Send enquiry <span class="arr" aria-hidden="true">→</span></button></div>
+    <p class="q-status wide" role="status" aria-live="polite"></p>
+  </form>
+  <div class="grid">
+    <div class="card"><h2 style="font-size:1.8rem">Reach us directly</h2><p><a href="mailto:hello@example.co.uk">hello@example.co.uk</a></p><p class="muted">Mon to Fri, 9am to 6pm</p></div>
+    <div class="card"><h2 style="font-size:1.8rem">What helps us quote quickly</h2><ul class="ticks"><li>A 3D file, sketch or photos with a ruler in shot</li><li>Overall size and the dimensions that matter</li><li>What the part does and where it will be used</li><li>How many you need and when</li></ul></div>
+    <div class="card"><h2 style="font-size:1.8rem">Already have a file?</h2><p class="muted">The quote tool gives an exact price in seconds.</p><a class="more" href="quote.html">Get instant quote →</a></div>
+  </div>
+</div></section>
+</main>
+<nav class="dock" aria-label="Quick links"><a href="quote.html">Instant quote</a><a href="colours.html">Colours</a><button type="button" data-dock-menu>Menu</button></nav>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h2>Your Studio 3D</h2>
+        <ul>
+          <li>3D printing in London, priced in seconds.</li>
+          <li>London</li>
+          <li>Mon to Fri, 9am to 6pm</li>
+          <li><a href="mailto:hello@example.co.uk">hello@example.co.uk</a></li>
+          
+        </ul>
+      </div>
+      <div>
+        <h2>Order</h2>
+        <ul><li><a href="quote.html">Instant quote</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="materials.html">Materials</a></li><li><a href="colours.html">Colours and finishes</a></li><li><a href="business.html">For business</a></li></ul>
+      </div>
+      <div>
+        <h2>Help</h2>
+        <ul><li><a href="design-guide.html">Design guide</a></li><li><a href="work.html">Work</a></li><li><a href="contact.html">Contact</a></li></ul>
+      </div>
+      <div>
+        <h2>Small print</h2>
+        <ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul>
+      </div>
+    </div>
+    <p class="foot-word" aria-hidden="true" style="--n:14">Your Studio 3D</p>
+    <p class="small">© 2026 Your Studio 3D Ltd. This site sets no cookies and loads nothing from third parties. Every 3D picture on it is drawn live in your browser.</p>
+  </div>
+</footer>
+<script src="assets/config.js?v=4e83eff3" defer></script>
+<script src="assets/scene.js?v=4e83eff3" defer></script>
+<script src="assets/motion.js?v=4e83eff3" defer></script>
+<script src="assets/art.js?v=4e83eff3" defer></script>
+<script src="assets/site.js?v=4e83eff3" defer></script>
+</body>
+</html>
