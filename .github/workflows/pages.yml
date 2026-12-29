@@ -1,9 +1,14 @@
-# Builds the site and puts it on GitHub Pages every time main changes.
+# Builds the site and puts it on GitHub Pages.
+#
+# Not in use at the moment: the site is published with "node deploy.mjs", which pushes the built files to the
+# gh-pages branch. This workflow is the automatic alternative and runs only when started by hand.
+# To use it instead: under Settings, Pages, choose "GitHub Actions" as the source, then add
+#   push:
+#     branches: [main]
+# under "on:" below, so that every push to main publishes the site.
 name: Deploy site
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

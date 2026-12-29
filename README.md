@@ -44,8 +44,18 @@ runs the checks on the colour maths.
 
 ## Hosting
 
-Every push to `main` builds the site and puts it on GitHub Pages. The steps are in `.github/workflows/pages.yml`.
-In a copy of this repository, first choose "GitHub Actions" as the source under Settings, Pages.
+The hosted copy is on GitHub Pages, served from the `gh-pages` branch. To update it:
+
+```
+node deploy.mjs
+```
+
+That runs the tests, builds the site for its public address as a draft copy, and pushes the built files to
+`gh-pages`. Pushing to `main` saves the source but does not change the hosted copy. `LIVE=1` publishes the real
+site instead of a draft; it refuses while the example contact details are still in `site.config.mjs`.
+
+`.github/workflows/pages.yml` can publish on every push to `main` instead. It is switched off for now; the file
+says how to switch it on.
 
 `dist/` is plain files, so it can go on any web host instead. Two settings change what the build writes:
 
@@ -76,5 +86,5 @@ SITE_URL=https://www.your-address.co.uk DRAFT=1 node build.mjs
    as fact.
 3. Replace the draft privacy and terms pages with real text.
 4. Add reviews and case studies only if they are real. Empty lists hide those sections.
-5. Remove the `DRAFT` line from `.github/workflows/pages.yml`. That takes the preview notice off the pages and
-   lets search engines list the site.
+5. Publish with `LIVE=1` (in PowerShell: `$env:LIVE = "1"; node deploy.mjs; $env:LIVE = $null`). That takes the
+   preview notice off the pages and lets search engines list the site.
