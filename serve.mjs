@@ -16,6 +16,7 @@ http.createServer((req, res) => {
   let file = path.join(dist, p);
   if (file !== dist && !file.startsWith(dist + path.sep)) { res.writeHead(403); return res.end(); }
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { file = path.join(dist, "404.html"); res.statusCode = 404; }
+  if (!fs.existsSync(file)) { res.setHeader("Content-Type", "text/plain; charset=utf-8"); return res.end("Nothing here yet. Run: node build.mjs"); }
   res.setHeader("Content-Type", types[path.extname(file)] || "application/octet-stream");
-  fs.createReadStream(file).pipe(res);
+  fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
 }).listen(port, "127.0.0.1", () => console.log(`Preview at http://localhost:${port}`));

@@ -22,6 +22,10 @@ import { finishes, colours } from "./colours.config.mjs";
 export default {
   finishes, colours,
 
+  // false: "node deploy.mjs" publishes a draft copy. Every page says the details are examples, and search engines are
+  // asked to leave it out. Set it to true to launch, once every example value in this file has been replaced.
+  launched: false,
+
   brand: {
     name: "Your Studio 3D",                 // PLACEHOLDER
     legalName: "Your Studio 3D Ltd",        // PLACEHOLDER
@@ -58,7 +62,8 @@ export default {
     currency: "£",
     minPerPart: 4.0,           // floor price for any single part
     minOrder: 0,               // 0 means no minimum order
-    setupPerLine: 0,           // one-off handling charge per distinct part, 0 for none
+    setupPerLine: 0,           // one-off handling charge per distinct part, 0 for none. The quote tool adds it, but the
+                               // pricing and home pages say there are no other charges: change that text in build.mjs if you set one
     buildVolumeMm: [300, 300, 300],
     freeDeliveryOver: 40,
     delivery: [

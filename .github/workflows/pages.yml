@@ -37,7 +37,8 @@ jobs:
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
           # The site still has placeholder details. DRAFT puts a notice saying so on every page and asks
-          # search engines to leave the site out. Remove this line when the real details are in site.config.mjs.
+          # search engines to leave the site out. Remove this line at launch, when "launched" is set to true
+          # in site.config.mjs. Unlike deploy.mjs, this workflow does not check for leftover example details.
           DRAFT: "1"
       - uses: actions/upload-pages-artifact@v5
         with:

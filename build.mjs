@@ -8,6 +8,10 @@ import C from "./site.config.mjs";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(root, process.env.OUT || "dist");   // OUT=another-folder builds a test copy without touching ./dist
+// The output folder is emptied first, so it must not be this folder, a folder that holds it, or one of the source folders.
+const fold = (p) => (process.platform === "win32" ? p.toLowerCase() : p);   // Windows folder names ignore case
+const within = (folder, parent) => fold(folder) === fold(parent) || fold(folder).startsWith(fold(parent) + path.sep);
+if (within(root, dist) || ["src", "tests", "local", "assets", ".git", ".github"].some((d) => within(dist, path.join(root, d)))) throw new Error(`OUT points at ${dist}, which holds the site's own files. Choose another folder.`);
 const B = C.brand, P = { ...C.pricing, delivery: C.pricing.delivery.filter((d) => d.id !== "collect" || B.address) };   // collection needs a published address
 // SITE_URL=https://host/folder node build.mjs builds for another address (a preview host, say) without editing
 // site.config.mjs: canonical links, the sitemap and the 404 page's links then use that address.

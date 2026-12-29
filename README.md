@@ -50,9 +50,14 @@ The hosted copy is on GitHub Pages, served from the `gh-pages` branch. To update
 node deploy.mjs
 ```
 
-That runs the tests, builds the site for its public address as a draft copy, and pushes the built files to
-`gh-pages`. Pushing to `main` saves the source but does not change the hosted copy. `LIVE=1` publishes the real
-site instead of a draft; it refuses while the example contact details are still in `site.config.mjs`.
+That runs the tests, builds the site for its public address, and pushes the built files to `gh-pages`. Pushing to
+`main` saves the source but does not change the hosted copy.
+
+What it publishes follows `launched` in `site.config.mjs`. While that is `false` it publishes a draft copy: every
+page says the details are examples, and search engines are asked to leave it out. Once it is `true` it publishes
+the real site at the address in `brand.url`, and refuses while example details remain.
+
+Whatever has been published stays public: GitHub can still serve an earlier build to anyone who has its id.
 
 `.github/workflows/pages.yml` can publish on every push to `main` instead. It is switched off for now; the file
 says how to switch it on.
@@ -86,5 +91,6 @@ SITE_URL=https://www.your-address.co.uk DRAFT=1 node build.mjs
    as fact.
 3. Replace the draft privacy and terms pages with real text.
 4. Add reviews and case studies only if they are real. Empty lists hide those sections.
-5. Publish with `LIVE=1` (in PowerShell: `$env:LIVE = "1"; node deploy.mjs; $env:LIVE = $null`). That takes the
-   preview notice off the pages and lets search engines list the site.
+5. Set `launched: true` in `site.config.mjs` and run `node deploy.mjs`. That takes the preview notice off the
+   pages and lets search engines list the site. To use your own domain, put it in `brand.url` and point the
+   domain at GitHub Pages first.
