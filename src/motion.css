@@ -1,0 +1,323 @@
+/* Motion layer. The build appends this file to styles.css, so these rules come last in the cascade.
+   Three rules hold throughout:
+   1. Content rests visible. It is hidden only inside a keyframe "from", or behind .rise, a class that
+      only motion.js adds, and only to things below the fold. Decoration may rest hidden.
+   2. Only transform (and its single-property forms translate and scale), opacity and stepped clip-path move.
+   3. Hover effects sit inside @media (hover: hover) and (pointer: fine); touch gets :active instead.
+   Private custom properties are prefixed --m- and keyframes m-, so they cannot collide with styles.css. */
+
+/* ---------- 1. tokens ---------- */
+:root {
+  --t-1: 90ms;    /* press */
+  --t-2: 160ms;   /* hover, focus, selection */
+  --t-3: 280ms;   /* menus, small entrances */
+  --t-4: 480ms;   /* section children */
+  --t-5: 800ms;   /* hero pieces, drawing a diagram */
+  --e-out: cubic-bezier(0.22, 1, 0.36, 1);      /* arriving */
+  --e-in: cubic-bezier(0.55, 0, 1, 0.45);       /* leaving */
+  --e-inout: cubic-bezier(0.65, 0, 0.35, 1);    /* moving between two states */
+  --e-snap: cubic-bezier(0.34, 1.4, 0.64, 1);   /* small confirmations only */
+  --e-layer: steps(7, end);                     /* anything that prints */
+  --stagger: 60ms;
+  --rise: 18px;
+}
+@media (max-width: 700px) { :root { --t-4: 400ms; --stagger: 45ms; --rise: 12px; } }
+
+@keyframes m-rise { from { opacity: 0; translate: 0 var(--rise); } }
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-print { from { clip-path: inset(100% -0.2em -0.2em -0.2em); } to { clip-path: inset(0 -0.2em -0.2em -0.2em); } }
+@keyframes m-edge { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes m-on { from, to { opacity: 1; } }
+@keyframes m-tick { from { transform: scaleX(0); } }
+@keyframes m-heat { from { color: var(--on-dark); } }
+@keyframes m-stage { from { opacity: 0; transform: translateY(24px) scale(0.97); } }
+@keyframes m-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+@keyframes m-faq { from { opacity: 0; translate: 0 -6px; } }
+@keyframes m-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes m-band { from { transform: translateY(40%); } }
+@keyframes m-nudge { to { translate: -10vw 0; } }
+@keyframes m-vt-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes m-vt-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* ---------- 2. scroll entry (motion.js adds .rise below the fold, then .in, then removes both) ---------- */
+.rise { opacity: 0; translate: 0 var(--rise); }
+.rise.in { opacity: 1; translate: none; transition: opacity var(--t-4) var(--e-out) calc(var(--m-i, 0) * var(--stagger)), translate var(--t-4) var(--e-out) calc(var(--m-i, 0) * var(--stagger)); }
+/* a block whose heading prints does not travel, and clears quickly so the print reads */
+.rise.rise-flat { translate: none; }
+.rise.rise-flat.in { transition-duration: var(--t-2); }
+
+/* headings print: seven slices from the bottom up, with the hot layer riding the top edge */
+.cta, .stats { --edge: var(--ink); }
+.rise.in h2, h2.rise.in { position: relative; animation: m-print 420ms var(--e-layer) calc(var(--m-i, 0) * var(--stagger) + 80ms) backwards; }
+h2.rise.in { transition: none; }
+.rise.in h2::after, h2.rise.in::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(var(--edge, var(--hot)), var(--edge, var(--hot))) top / 100% 3px no-repeat;
+  animation: m-edge 420ms var(--e-layer) calc(var(--m-i, 0) * var(--stagger) + 80ms) backwards, m-on 420ms linear calc(var(--m-i, 0) * var(--stagger) + 80ms);
+}
+.rise.in .eyebrow::before { transform-origin: 0 50%; animation: m-tick var(--t-3) var(--e-out) calc(var(--m-i, 0) * var(--stagger)) backwards; }
+
+/* footer wordmark: the same print, larger */
+.foot-word.rise { translate: none; }
+.foot-word.rise.in { transition: none; animation: m-print 900ms steps(10, end) backwards; }
+
+/* process steps: the rule draws, then the number, icon and text arrive */
+.steps { --stagger: 80ms; }
+.steps > li.rise { opacity: 1; translate: none; border-top-color: transparent; }
+.steps > li.rise > *, .steps > li.rise::before { opacity: 0; }
+.steps > li.rise::before { z-index: 1; }
+.steps > li.rise::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--rule); transform: scaleX(0); transform-origin: 0 50%; }
+.steps > li.rise.in { transition: none; }
+.steps > li.rise.in::after { transform: scaleX(1); transition: transform 500ms var(--e-inout) calc(var(--m-i, 0) * var(--stagger)); }
+.steps > li.rise.in > *, .steps > li.rise.in::before { opacity: 1; transition: opacity var(--t-3) linear calc(var(--m-i, 0) * var(--stagger) + 200ms); }
+
+/* diagrams and icons draw themselves: motion.js measures each stroke and tags it with data-draw */
+.rise [data-draw~="line"] { stroke-dasharray: var(--m-len) calc(var(--m-len) + 8px); stroke-dashoffset: calc(var(--m-len) + 4px); }
+.rise [data-draw~="fill"] { fill-opacity: 0; }
+.rise [data-draw~="fade"] { opacity: 0; }
+.rise.in [data-draw~="line"] { stroke-dashoffset: 0; transition: stroke-dashoffset var(--m-dur, var(--t-5)) var(--e-inout) calc(var(--m-i, 0) * var(--stagger) + var(--m-d, 0ms)); }
+.rise.in [data-draw~="fill"] { fill-opacity: 1; transition: stroke-dashoffset var(--m-dur, var(--t-5)) var(--e-inout) calc(var(--m-i, 0) * var(--stagger) + var(--m-d, 0ms)), fill-opacity var(--t-3) linear calc(var(--m-i, 0) * var(--stagger) + var(--m-d, 0ms) + 450ms); }
+.rise.in [data-draw~="fade"] { opacity: 1; transition: opacity var(--t-3) linear calc(var(--m-i, 0) * var(--stagger) + var(--m-d, 0ms)); }
+
+/* rolling digits, built by Motion.roll(). The copy that moves is aria-hidden; the real text sits beside it. */
+.roll { white-space: nowrap; -webkit-user-select: none; user-select: none; }
+.roll-d { display: inline-block; position: relative; padding: 0.15em 0; margin: -0.15em 0; clip-path: inset(0 -0.12em); }
+.roll-s { visibility: hidden; }
+.roll-c { position: absolute; left: 50%; top: 0; width: 2em; margin-left: -1em; text-align: center; }
+.roll-c > span { display: block; box-sizing: border-box; padding-top: 0.15em; }
+
+/* ---------- 3. load sequences (CSS only: each hidden state exists only in a keyframe "from") ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* home hero, in order, inside about a second */
+  .hero .eyebrow { animation: m-rise var(--t-4) var(--e-out) 60ms backwards; }
+  .hero .eyebrow::before, .page-hero .eyebrow::before { transform-origin: 0 50%; animation: m-tick var(--t-3) var(--e-out) 60ms backwards; }
+  .page-hero h1 { position: relative; }
+  .page-hero h1::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(var(--hot), var(--hot)) top / 100% 3px no-repeat; }
+  .hero .lede { animation: m-rise var(--t-4) var(--e-out) 420ms backwards; }
+  .hero-cta { animation: m-rise var(--t-4) var(--e-out) 480ms backwards; }
+  .hero .stage { animation: m-stage 700ms var(--e-out) 150ms backwards; }
+  .stage .hud-tl { animation: m-fade var(--t-3) steps(3, end) 600ms backwards; }
+  .stage .hud-tr { animation: m-fade var(--t-3) steps(3, end) 680ms backwards; }
+  .stage .hud-chip { animation: m-fade var(--t-3) steps(3, end) 720ms backwards; }
+  .stage .hud-b { animation: m-fade var(--t-3) steps(3, end) 760ms backwards; }
+  .stage .gcode, .stage .hud-pause { animation: m-fade var(--t-3) steps(3, end) 840ms backwards; }
+  .hero-quote { animation: m-rise var(--t-4) var(--e-out) 300ms backwards; }
+  .hero-ticks li { animation: m-rise var(--t-3) var(--e-out) 500ms backwards; }
+  .hero-ticks li:nth-child(2) { animation-delay: 545ms; }
+  .hero-ticks li:nth-child(n + 3) { animation-delay: 590ms; }
+
+  /* inner pages: tick, heading prints, lede follows. The drawn part prints itself in. */
+  .page-hero .eyebrow { animation: m-rise var(--t-4) var(--e-out) 40ms backwards; }
+  .page-hero h1 { animation: m-print 480ms steps(8, end) 90ms backwards; }
+  .page-hero h1::after { animation: m-edge 480ms steps(8, end) 90ms backwards, m-on 480ms linear 90ms; }
+  .page-hero .lede { animation: m-rise var(--t-4) var(--e-out) 320ms backwards; }
+}
+/* wide screens: the three headline lines are blocks and print one after another */
+@media (prefers-reduced-motion: no-preference) and (min-width: 700px) {
+  .hero h1 span { position: relative; --m-d: 120ms; animation: m-print 420ms var(--e-layer) var(--m-d) backwards; }
+  .hero h1 span:nth-child(2) { --m-d: 230ms; }
+  .hero h1 span:nth-child(3) { --m-d: 340ms; }
+  .hero h1 .hot { animation: m-print 420ms var(--e-layer) var(--m-d) backwards, m-heat 500ms linear 450ms backwards; }
+  .hero h1 span::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(var(--hot), var(--hot)) top / 100% 3px no-repeat; animation: m-edge 420ms var(--e-layer) var(--m-d) backwards, m-on 420ms linear var(--m-d); }
+}
+/* narrow screens: the lines run on, so the whole headline prints as one block */
+@media (prefers-reduced-motion: no-preference) and (max-width: 699.98px) {
+  .hero h1 { position: relative; animation: m-print 520ms steps(9, end) 100ms backwards; }
+  .hero h1::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(var(--hot), var(--hot)) top / 100% 3px no-repeat; animation: m-edge 520ms steps(9, end) 100ms backwards, m-on 520ms linear 100ms; }
+  .hero h1 .hot { animation: m-heat 500ms linear 450ms backwards; }
+}
+
+/* ---------- 4. page-to-page transitions (no effect where unsupported) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; types: page; }
+  .site-head { view-transition-name: site-head; }                 /* the header holds still */
+  .dock { view-transition-name: dock; }
+  .page-hero .art-box { view-transition-name: hero-art; }         /* one per page: a repeated name cancels the transition */
+  ::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--e-inout); }
+  ::view-transition-old(hero-art), ::view-transition-new(hero-art) { height: 100%; object-fit: cover; }
+  html:active-view-transition-type(page)::view-transition-old(root) { animation: m-vt-out 140ms var(--e-in) both; }
+  html:active-view-transition-type(page)::view-transition-new(root) { animation: m-vt-in 280ms var(--e-out) 80ms both; }
+  /* gallery filter (site.js): only the cards move; the rest of the page swaps without a fade */
+  html.vt-filter::view-transition-old(root) { display: none; }
+  html.vt-filter::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+}
+/* the orange underline in the navigation slides to the new page's item (motion.js adds the <i class="ink">) */
+.nav .ink { display: none; }
+@media (min-width: 1101px) {
+  .nav a[aria-current="page"] { position: relative; }
+  .nav a[aria-current="page"]:has(> .ink) { border-bottom-color: transparent; }
+  .nav a[aria-current="page"] > .ink { display: block; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--hot); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1101px) { .nav a[aria-current="page"] > .ink { view-transition-name: nav-ink; } }
+
+/* ---------- 5. press, hover and selection feedback ---------- */
+.btn, .way, a.mat, .part, .swatch, .filters button, .nav a, .nav-toggle, .choice label, .dock a, .dock button, .weigh-mark, a.more { -webkit-tap-highlight-color: transparent; }
+
+.btn { transition: transform var(--t-2) var(--e-snap), background-color var(--t-2), border-color var(--t-2), box-shadow var(--t-2); }
+.btn .arr { transition: transform var(--t-2) var(--e-out); }
+/* a tap leaves :hover stuck on touch screens, so the lifts are undone there */
+@media (hover: none) {
+  .btn:hover:not(:active):not(.held), .way:hover:not(:active), a.mat:hover:not(:active), .part:hover:not(:active) { transform: none; }
+  .way:hover, a.mat:hover { box-shadow: none; }
+  .btn:hover .arr { transform: none; }
+}
+.btn:active { transform: translateY(1px) scale(0.975); transition-duration: var(--t-1); }
+a.way:active, a.mat:active { transform: scale(0.985); transition-duration: var(--t-1); }
+
+/* primary button: layer lines fill from the bottom */
+.btn.primary { position: relative; isolation: isolate; }
+.btn.primary::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(12, 15, 20, 0.16) 0 2px, transparent 2px 5px); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 220ms steps(5, end); }
+.btn.primary:focus-visible::before, .btn.primary:active::before { transform: scaleY(1); }
+.btn.primary:active::before { transition-duration: 110ms; }
+
+.more { transition: translate var(--t-2) var(--e-out); }
+.way:active .more, .mix-strip:active .more, a.more:active, .looking .more { translate: 4px 0; }   /* art.js sets .looking on the card whose part is turning */
+
+.filters button { transition: background-color var(--t-2), border-color var(--t-2), color var(--t-2), transform var(--t-1); }
+.filters button:active { transform: scale(0.96); }
+.nav-toggle { transition: transform var(--t-1), border-color var(--t-2); }
+.nav-toggle:active { transform: scale(0.96); }
+.swatch { transition: scale var(--t-1) var(--e-out); }
+.swatch:active { scale: 0.9; }
+.link-btn:active { opacity: 0.7; }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn.primary:hover::before { transform: scaleY(1); }
+  .way:hover .more, .mix-strip:hover .more, a.more:hover { translate: 4px 0; }
+  .nav-toggle:hover { border-color: var(--on-dark-muted); }
+  .faq-grid summary:hover { color: var(--accent); }
+  .weigh-mark:hover { border-color: var(--fg); }
+}
+
+/* ---------- 6. forms, errors and questions ---------- */
+.field input, .field select, .field textarea { transition: border-color var(--t-2), box-shadow var(--t-2); }
+.field input:focus, .field select:focus, .field textarea:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hot) 25%, transparent); }
+
+/* choosing an enquiry type slides an orange bar up the left edge of its card */
+.choice label { position: relative; overflow: hidden; transition: border-color var(--t-2), background-color var(--t-2), scale var(--t-1); }
+.choice label::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--hot); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 160ms steps(4, end); }
+.choice input:checked + label { box-shadow: none; }
+.choice input:checked + label::before { transform: scaleY(1); }
+.choice label:active { scale: 0.985; }
+@media (forced-colors: active) { .choice label::before { forced-color-adjust: none; background: Highlight; } }
+
+/* a field that fails validation: add class "shake" to it (site.js does; it removes the class afterwards) */
+.shake { animation: m-shake 240ms linear; }
+
+/* questions: the answer slides in, and the plus becomes a minus by turning one stroke */
+.faq-grid details[open] > p { animation: m-faq 240ms var(--e-out) backwards; }
+.faq-grid summary::before, .faq-grid summary::after { content: ""; position: absolute; right: 0.3rem; top: 50%; width: 14px; height: 0; margin-top: -1px; border-top: 2px solid var(--accent); transition: transform var(--t-2) var(--e-inout); }
+.faq-grid summary::after { transform: rotate(90deg); }
+.faq-grid details[open] > summary::after { content: ""; transform: rotate(0deg); }
+.faq-grid summary:active { color: var(--accent); }
+
+/* ---------- 7. header: progress bar and the phone menu ---------- */
+.site-head .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; pointer-events: none; }
+.site-head .progress i { display: block; height: 100%; background: var(--hot); transform: scaleX(0); transform-origin: 0 50%; }
+/* driven by the scroll position on the compositor where the browser can; motion.js drives it elsewhere */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-head .progress i { animation: m-grow 1ms linear both; animation-timeline: scroll(root block); }
+  }
+}
+
+@media (max-width: 1100px) {
+  /* .menu-ready is set by site.js, so nothing here applies without JavaScript */
+  .site-head.menu-ready .nav { transition: opacity 160ms var(--e-in), translate 160ms var(--e-in); transition: opacity 160ms var(--e-in), translate 160ms var(--e-in), display 160ms allow-discrete; }
+  .site-head.menu-ready .nav:not(.open) { opacity: 0; translate: 0 -8px; }
+  .site-head.menu-ready .nav.open { transition-duration: var(--t-3); transition-timing-function: var(--e-out); }
+  @starting-style { .site-head.menu-ready .nav.open { opacity: 0; translate: 0 -8px; } }
+  .nav.open > * { animation: m-rise var(--t-3) var(--e-out) calc(var(--m-k, 0) * 30ms + 40ms) backwards; }
+  .nav > :nth-child(2) { --m-k: 1; }
+  .nav > :nth-child(3) { --m-k: 2; }
+  .nav > :nth-child(4) { --m-k: 3; }
+  .nav > :nth-child(5) { --m-k: 4; }
+  .nav > :nth-child(6) { --m-k: 5; }
+  .nav > :nth-child(7) { --m-k: 6; }
+  .nav > :nth-child(n + 8) { --m-k: 7; }
+  /* the page dims behind the open menu; a tap on it closes the menu. Closed, it has no height, so it never adds to the length of the page:
+     the height is switched (not animated) once the fade has finished. */
+  .site-head::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 0; z-index: -1; background: rgba(8, 10, 14, 0.55); opacity: 0; pointer-events: none; transition: opacity 160ms var(--e-in), height 0s linear 160ms; }
+  .site-head.menu-open::after { height: calc(100vh - 100%); height: calc(100dvh - 100%); opacity: 1; pointer-events: auto; transition: opacity var(--t-3) var(--e-out), height 0s; }
+}
+
+/* ---------- 8. quick links docked to the bottom edge of phones and tablets ---------- */
+.dock { display: none; }
+@media (max-width: 1100px) {
+  /* rests off screen and out of the tab order; site.js adds .on once the hero has scrolled away */
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; gap: 0.5rem; padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom, 0px)); background: rgba(12, 15, 20, 0.97); border-top: 1px solid var(--dark-line); color: var(--on-dark); --accent: var(--hot);
+    transform: translateY(105%); visibility: hidden; transition: transform var(--t-3) var(--e-in), visibility 0s linear var(--t-3); }
+  .dock.on { transform: none; visibility: visible; transition: transform var(--t-3) var(--e-out), visibility 0s; }
+  .dock a, .dock button { flex: 1 1 0; min-width: 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 0.6rem 0.45rem; border-radius: 9px; border: 1.5px solid #3a4452; background: transparent; color: inherit; font: 700 1rem/1 var(--display); font-stretch: 75%; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform var(--t-1), border-color var(--t-2); }
+  .dock a:hover { color: inherit; }
+  .dock a:first-child { flex-grow: 1.6; background: var(--hot); border-color: var(--hot); }
+  .dock a:first-child, .dock a:first-child:hover { color: var(--ink); }
+  .dock a[aria-current="page"]:not(:first-child), .dock button[aria-expanded="true"] { border-color: var(--hot); }
+  .dock a:active, .dock button:active { transform: scale(0.96); }
+  /* room for the bar under the small print, and for keyboard focus above it */
+  .site-foot { padding-bottom: calc(2rem + 64px + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-bottom: 76px; }
+}
+
+/* ---------- 9. price slider (site.js adds .is-live; without JavaScript the chart is the static one) ---------- */
+.weigh.is-live .track { position: relative; overflow: hidden; }
+.weigh.is-live .fill { width: 100%; min-width: 0; transform: translateX(calc((var(--m-p, 0.3) - 1) * 100%)); transition: transform 120ms linear; }
+.weigh.is-live.is-gliding .fill { transition: none; }
+/* arriving on scroll: the bars race out from zero, one row after another, until the slider is first touched */
+.weigh.is-live.rise:not(.in) .fill { transform: translateX(-100%); }
+.weigh.is-live.rise.in:not(.is-used) .fill { transition: transform 700ms var(--e-out) calc(var(--m-i, 0) * var(--stagger) + var(--m-r, 0) * 50ms + 150ms); }
+.min-tag { position: absolute; top: 0; height: 100%; display: flex; align-items: center; padding: 0 4px; background: var(--card); font: 600 0.58rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); pointer-events: none; opacity: 0; visibility: hidden; translate: -4px 0; transition: opacity var(--t-2), translate var(--t-2) var(--e-out), visibility 0s linear var(--t-2); }
+.weigh-row.at-min .min-tag { opacity: 1; visibility: visible; translate: none; transition-delay: 0s; }
+
+.weigh-ticks { position: relative; display: block; height: 6px; margin: -0.3rem 0 0.6rem; pointer-events: none; }
+.weigh-ticks i { position: absolute; top: 0; left: calc(14px + (100% - 28px) * var(--m-x, 0)); width: 2px; height: 6px; margin-left: -1px; border-radius: 1px; background: var(--rule); transform-origin: 50% 0; transition: background-color var(--t-2), transform var(--t-2) var(--e-snap); }
+.weigh-ticks i.on { background: var(--hot); transform: scaleY(1.6); }
+.weigh-marks { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.7rem; }
+.weigh-mark { min-height: 2.25rem; padding: 0.4rem 0.7rem; border-radius: 999px; border: 1.5px solid var(--rule); background: transparent; color: var(--fg); font: 600 0.8rem/1.2 var(--sans); cursor: pointer; transition: border-color var(--t-2), background-color var(--t-2), transform var(--t-1); }
+.weigh-mark small { margin-left: 0.2rem; font: 500 0.72rem var(--mono); color: var(--dim); }
+.weigh-mark.on { border-color: var(--fg); }
+.weigh-mark.near { border-color: var(--hot); background: var(--hot-soft); }
+.weigh-mark:active { transform: scale(0.95); }
+
+@media (forced-colors: none) {
+  .weigh.is-live input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; height: 2.75rem; }
+  .weigh.is-live input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--hot), var(--hot)) 0 0 / calc(14px + (100% - 28px) * var(--m-f, 0.29)) 100% no-repeat, var(--rule); }
+  .weigh.is-live input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--card); border: 3px solid var(--hot); box-shadow: 0 2px 6px rgba(12, 15, 20, 0.25); transition: transform var(--t-1); }
+  .weigh.is-live input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
+  .weigh.is-live input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--rule); }
+  .weigh.is-live input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--hot); }
+  .weigh.is-live input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 3px solid var(--hot); box-shadow: 0 2px 6px rgba(12, 15, 20, 0.25); transition: transform var(--t-1); }
+  .weigh.is-live input[type="range"]:active::-moz-range-thumb { transform: scale(1.15); }
+}
+
+/* ---------- 10. accents that answer to scrolling ---------- */
+.marquee.is-paused div { animation-play-state: paused; }     /* motion.js: the ticker stops while it is off screen */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the ticker slides a little further as the page scrolls past it ("slide" is the loop from styles.css) */
+    .marquee { view-timeline: --m-marquee block; }
+    .marquee div { animation: slide 46s linear infinite, m-nudge 1ms linear both; animation-timeline: auto, --m-marquee; animation-range: normal, entry 0% exit 100%; }
+    /* the layer lines in the closing band rise into place as it enters */
+    .cta { view-timeline: --m-cta block; }
+    .cta::after { animation: m-band 1ms linear both; animation-timeline: --m-cta; animation-range: entry 0% cover 40%; }
+  }
+}
+
+/* ---------- 11. motion switched off: by the visitor's system setting, by html[data-motion="off"], or for print ---------- */
+@media print, (prefers-reduced-motion: reduce) {
+  .rise, .steps > li.rise > *, .steps > li.rise::before, .rise [data-draw] { opacity: 1 !important; translate: none !important; fill-opacity: 1 !important; }
+  .rise [data-draw~="line"] { stroke-dasharray: none !important; }
+  .steps > li.rise { border-top-color: var(--rule) !important; }
+  .steps > li.rise::after { display: none !important; }
+  .weigh.is-live.rise .fill { transform: translateX(calc((var(--m-p, 0.3) - 1) * 100%)) !important; }
+}
+html[data-motion="off"] { scroll-behavior: auto; }
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; }
+html[data-motion="off"] .rise, html[data-motion="off"] .steps > li.rise > *, html[data-motion="off"] .steps > li.rise::before, html[data-motion="off"] .rise [data-draw] { opacity: 1 !important; translate: none !important; fill-opacity: 1 !important; }
+html[data-motion="off"] .rise [data-draw~="line"] { stroke-dasharray: none !important; }
+html[data-motion="off"] .steps > li.rise { border-top-color: var(--rule) !important; }
+html[data-motion="off"] .steps > li.rise::after { display: none !important; }
+html[data-motion="off"] .weigh.is-live.rise .fill { transform: translateX(calc((var(--m-p, 0.3) - 1) * 100%)) !important; }
+html[data-motion="off"]::view-transition-old(*) { display: none; }
+html[data-motion="off"]::view-transition-new(*), html[data-motion="off"]::view-transition-group(*) { animation: none !important; }
+@media print { .dock, .site-head .progress { display: none !important; } }

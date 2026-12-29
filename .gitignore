@@ -1,0 +1,17 @@
+# Built copies of the site. "node build.mjs" makes them again.
+dist/
+dist-*/
+
+node_modules/
+
+# Files for this computer only: optional extras for a private preview copy, editor and system files
+local/
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.env
+.env.*
